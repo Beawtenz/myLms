@@ -7,3 +7,112 @@ https://beawtenz.github.io/myLms/check.html
 
 Прямая ссылка на меню переключения между файлами index.html и check.html в репозитории myLms владельца beawtenz на github.com
 https://beawtenz.github.io/myLms/menu.html
+
+
+
+Пример кода меню
+
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Выбор способа оплаты — myLms</title>
+  <style>
+    :root {
+      --bg-page: #f4f5f7;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .switcher-wrapper {
+      background: var(--bg-card);
+      padding: 6px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      max-width: 440px;
+      margin-bottom: 12px;
+      z-index: 10;
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: #f9fafb;
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .preview-frame {
+      display: block;
+      width: 100%;
+      max-width: 480px;
+      height: 780px;
+      border: none;
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="switcher-wrapper">
+    <button type="button" class="nav-btn active" onclick="selectMethod('index.html', this)">
+      💳 Банковской картой
+    </button>
+    <button type="button" class="nav-btn" onclick="selectMethod('check.html', this)">
+      📄 По счёту (Юрлица)
+    </button>
+  </nav>
+
+  <iframe id="payment-frame" class="preview-frame" src="index.html"></iframe>
+
+  <script>
+    function selectMethod(pageUrl, activeBtn) {
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      activeBtn.classList.add('active');
+      document.getElementById('payment-frame').src = pageUrl;
+    }
+  </script>
+
+</body>
+</html>
+
