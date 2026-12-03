@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Оплата по счёту — myLms</title>
+  <style>
+    :root {
+      --bg-page: #f4f5f7;
+      --bg-card: #ffffff;
+      --bg-subtle: #f3f4f6;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .checkout-container {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 440px;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+
+    /* Шапка с суммой */
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .order-title { font-size: 13px; color: var(--text-muted); }
+    .order-name { font-size: 16px; font-weight: 600; margin-top: 2px; }
+    .order-amount { font-size: 22px; font-weight: 700; color: var(--text-main); }
+
+    /* Инфо-блок для счёта */
+    .invoice-info-box {
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      font-size: 13px;
+      color: #1e40af;
+      line-height: 1.45;
+    }
+
+    /* Поля ввода */
+    .form-group { margin-bottom: 16px; }
+    .form-row { display: flex; gap: 12px; }
+    .form-row .form-group { flex: 1; }
+
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--text-main); margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      color: var(--text-main);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    input::placeholder { color: #9ca3af; }
+
+    .btn-pay {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 8px;
+    }
+    .btn-pay:hover { background: var(--primary-hover); }
+
+    .secure-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 14px;
+    }
+
+    .switch-link {
+      display: block;
+      text-align: center;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .switch-link:hover { text-decoration: underline; }
+
+    /* Экран успеха */
+    .success-state { display: none; text-align: center; padding: 24px 10px; }
+    .success-icon {
+      width: 56px; height: 56px; background: #dcfce7; color: #16a34a;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin: 0 auto 16px;
+    }
+    .btn-secondary {
+      width: 100%;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="checkout-container">
+    <div id="invoice-form-block">
+      <div class="order-header">
+        <div>
+          <div class="order-title">Оплата от юрлица / ИП</div>
+          <div class="order-name">UX/UI Дизайн в myLms</div>
+        </div>
+        <div class="order-amount">4 900 ₽</div>
+      </div>
+
+      <div class="invoice-info-box">
+        Счёт сформируется автоматически. Доступ к курсу откроется сразу после поступления средств на расчётный счёт (обычно 1 рабочий день).
+      </div>
+
+      <form onsubmit="handleInvoiceSuccess(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="company-inn">ИНН организации</label>
+            <input type="text" id="company-inn" placeholder="7707083893" maxlength="12" required>
+          </div>
+          <div class="form-group">
+            <label for="company-kpp">КПП (если есть)</label>
+            <input type="text" id="company-kpp" placeholder="770701001" maxlength="9">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="company-name">Название организации или ИП</label>
+          <input type="text" id="company-name" placeholder="ООО «Вектор»" required>
+        </div>
+
+        <div class="form-group">
+          <label for="company-email">Email для счёта и актов</label>
+          <input type="email" id="company-email" placeholder="buh@company.ru" required>
+        </div>
+
+        <button type="submit" class="btn-pay">Сформировать счёт на 4 900 ₽</button>
+        <div class="secure-note">📄 Закрывающие документы отправим по ЭДО и на почту</div>
+      </form>
+
+      <a href="index.html" class="switch-link">← Вернуться к оплате банковской картой</a>
+    </div>
+
+    <!-- Экран успешного выставления счёта -->
+    <div id="success-state" class="success-state">
+      <div class="success-icon">✓</div>
+      <h2 style="margin-bottom: 8px;">Счёт №1042 сформирован</h2>
+      <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 24px;">Мы отправили PDF-счёт на указанный email. Оплатите его в течение 5 рабочих дней.</p>
+      <button class="btn-pay" style="margin-bottom: 8px;" onclick="alert('Скачивание PDF-счёта №1042...')">Скачать счёт в PDF</button>
+      <button class="btn-secondary" onclick="resetForm()">Вернуться к реквизитам</button>
+    </div>
+  </div>
+
+  <script>
+    function handleInvoiceSuccess(e) {
+      e.preventDefault();
+      document.getElementById('invoice-form-block').style.display = 'none';
+      document.getElementById('success-state').style.display = 'block';
+    }
+
+    function resetForm() {
+      document.getElementById('invoice-form-block').style.display = 'block';
+      document.getElementById('success-state').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
