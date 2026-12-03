@@ -8,7 +8,6 @@
     :root {
       --bg-page: #f4f5f7;
       --bg-card: #ffffff;
-      --bg-subtle: #e5e7eb;
       --primary: #2563eb;
       --text-main: #111827;
       --text-muted: #6b7280;
@@ -26,7 +25,6 @@
       padding: 24px 16px;
     }
 
-    /* Верхнее меню переключения */
     .switcher-wrapper {
       background: var(--bg-card);
       padding: 6px;
@@ -36,7 +34,8 @@
       gap: 6px;
       width: 100%;
       max-width: 440px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+      z-index: 10;
     }
 
     .nav-btn {
@@ -68,11 +67,11 @@
       box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
     }
 
-    /* Контейнер для отображения выбранного экрана */
     .preview-frame {
+      display: block;
       width: 100%;
       max-width: 480px;
-      height: 760px;
+      height: 780px;
       border: none;
       background: transparent;
     }
@@ -80,7 +79,6 @@
 </head>
 <body>
 
-  <!-- Меню переключения вариантов -->
   <nav class="switcher-wrapper">
     <button type="button" class="nav-btn active" onclick="selectMethod('index.html', this)">
       💳 Банковской картой
@@ -90,16 +88,12 @@
     </button>
   </nav>
 
-  <!-- Область отображения выбранного прототипа -->
   <iframe id="payment-frame" class="preview-frame" src="index.html"></iframe>
 
   <script>
     function selectMethod(pageUrl, activeBtn) {
-      // Переключаем активную кнопку в меню
       document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
       activeBtn.classList.add('active');
-
-      // Подгружаем нужную страницу
       document.getElementById('payment-frame').src = pageUrl;
     }
   </script>
