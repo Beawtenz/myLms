@@ -3,100 +3,182 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Выбор способа оплаты — myLms</title>
+  <title>Настройка и просмотр оплаты — myLms</title>
   <style>
     :root {
-      --bg-page: #f4f5f7;
+      --bg-sidebar: #f2f2f3;
+      --bg-canvas: #f8f9fa;
       --bg-card: #ffffff;
-      --primary: #2563eb;
-      --text-main: #111827;
-      --text-muted: #6b7280;
+      --accent-orange: #f26122;
+      --text-main: #1a1a1a;
+      --text-muted: #9ca3af;
+      --border-radio: #d1d5db;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
 
     body {
-      background-color: var(--bg-page);
+      background-color: var(--bg-canvas);
       color: var(--text-main);
       display: flex;
-      flex-direction: column;
-      align-items: center;
       min-height: 100vh;
-      padding: 24px 16px;
     }
 
-    .switcher-wrapper {
-      background: var(--bg-card);
-      padding: 6px;
-      border-radius: 14px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    /* Левая боковая панель в стиле скриншота */
+    .sidebar {
+      width: 310px;
+      flex-shrink: 0;
+      background-color: var(--bg-sidebar);
+      padding: 24px 18px;
+      border-right: 1px solid #e5e7eb;
       display: flex;
-      gap: 6px;
-      width: 100%;
-      max-width: 440px;
-      margin-bottom: 12px;
-      z-index: 10;
+      flex-direction: column;
+      gap: 20px;
     }
 
-    .nav-btn {
-      flex: 1;
-      padding: 12px 16px;
-      border: none;
-      background: transparent;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.2s ease;
+    .section-group {
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
       gap: 8px;
     }
 
-    .nav-btn:hover {
-      color: var(--text-main);
-      background: #f9fafb;
+    .section-title {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      color: #2b2b2b;
+      letter-spacing: 0.3px;
+      padding-left: 4px;
     }
 
-    .nav-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      font-weight: 600;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    .options-card {
+      background-color: var(--bg-card);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    /* Кастомная радиокнопка */
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 15px;
+      color: var(--text-muted);
+      transition: color 0.15s ease;
+    }
+
+    .radio-option input {
+      display: none;
+    }
+
+    .radio-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-radio);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #ffffff;
+      transition: border-color 0.15s ease;
+    }
+
+    .radio-circle::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--accent-orange);
+      transform: scale(0);
+      transition: transform 0.15s ease;
+    }
+
+    /* Активное состояние пункта */
+    .radio-option.active {
+      color: var(--text-main);
+      font-weight: 400;
+    }
+
+    .radio-option.active .radio-circle {
+      border-color: var(--accent-orange);
+    }
+
+    .radio-option.active .radio-circle::after {
+      transform: scale(1);
+    }
+
+    /* Правая рабочая область с прототипом */
+    .main-area {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 32px 24px;
+      overflow-y: auto;
     }
 
     .preview-frame {
-      display: block;
       width: 100%;
       max-width: 480px;
       height: 780px;
       border: none;
       background: transparent;
     }
+
+    /* Адаптация под узкие экраны */
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #e5e7eb; }
+    }
   </style>
 </head>
 <body>
 
-  <nav class="switcher-wrapper">
-    <button type="button" class="nav-btn active" onclick="selectMethod('index.html', this)">
-      💳 Банковской картой
-    </button>
-    <button type="button" class="nav-btn" onclick="selectMethod('check.html', this)">
-      📄 По счёту (Юрлица)
-    </button>
-  </nav>
+  <!-- Левая панель настроек -->
+  <aside class="sidebar">
+    <div class="section-group">
+      <div class="section-title">Способ оплаты</div>
+      <div class="options-card">
+        <label class="radio-option active" onclick="selectMethod('index.html', this)">
+          <input type="radio" name="payment_method" checked>
+          <span class="radio-circle"></span>
+          <span>Банковской картой</span>
+        </label>
 
-  <iframe id="payment-frame" class="preview-frame" src="index.html"></iframe>
+        <label class="radio-option" onclick="selectMethod('check.html', this)">
+          <input type="radio" name="payment_method">
+          <span class="radio-circle"></span>
+          <span>По счёту (Юрлица)</span>
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Правая область с формой оплаты -->
+  <main class="main-area">
+    <iframe id="payment-frame" class="preview-frame" src="index.html"></iframe>
+  </main>
 
   <script>
-    function selectMethod(pageUrl, activeBtn) {
-      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-      activeBtn.classList.add('active');
+    function selectMethod(pageUrl, selectedLabel) {
+      document.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('active'));
+      selectedLabel.classList.add('active');
       document.getElementById('payment-frame').src = pageUrl;
     }
   </script>
 
 </body>
 </html>
+
