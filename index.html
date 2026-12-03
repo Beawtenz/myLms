@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Оплата картой — myLms</title>
+  <style>
+    :root {
+      --bg-page: #f4f5f7;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* Контейнер формы оплаты */
+    .checkout-container {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 420px;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+
+    /* Шапка с суммой */
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .order-title { font-size: 14px; color: var(--text-muted); }
+    .order-name { font-size: 16px; font-weight: 600; margin-top: 2px; }
+    .order-amount { font-size: 22px; font-weight: 700; color: var(--text-main); }
+
+    /* Визуальная банковская карта */
+    .visual-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 170px;
+      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.15);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; }
+    .card-chip { width: 36px; height: 26px; background: linear-gradient(135deg, #fde047, #eab308); border-radius: 5px; }
+    .card-brand { font-size: 14px; font-weight: 700; letter-spacing: 1px; opacity: 0.9; }
+    .card-number-display { font-size: 20px; letter-spacing: 2px; font-family: monospace; margin: 16px 0; }
+    .card-bottom { display: flex; justify-content: space-between; font-size: 12px; text-transform: uppercase; opacity: 0.85; }
+
+    /* Поля ввода */
+    .form-group { margin-bottom: 16px; }
+    .form-row { display: flex; gap: 12px; }
+    .form-row .form-group { flex: 1; }
+
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--text-main); margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      color: var(--text-main);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    input::placeholder { color: #9ca3af; }
+
+    /* Чекбокс сохранения */
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 18px 0 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .checkbox-group input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+    /* Кнопка оплаты */
+    .btn-pay {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-pay:hover { background: var(--primary-hover); }
+
+    .secure-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 14px;
+    }
+
+    /* Экран успеха */
+    .success-state { display: none; text-align: center; padding: 30px 10px; }
+    .success-icon {
+      width: 56px; height: 56px; background: #dcfce7; color: #16a34a;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin: 0 auto 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="checkout-container">
+    <!-- Форма оплаты -->
+    <div id="payment-form">
+      <div class="order-header">
+        <div>
+          <div class="order-title">Доступ к курсу</div>
+          <div class="order-name">UX/UI Дизайн в myLms</div>
+        </div>
+        <div class="order-amount">4 900 ₽</div>
+      </div>
+
+      <!-- Визуализация карты -->
+      <div class="visual-card">
+        <div class="card-top">
+          <div class="card-chip"></div>
+          <div class="card-brand" id="card-brand">MIR / VISA</div>
+        </div>
+        <div class="card-number-display" id="display-number">•••• •••• •••• ••••</div>
+        <div class="card-bottom">
+          <span id="display-holder">IVAN IVANOV</span>
+          <span id="display-expiry">MM/YY</span>
+        </div>
+      </div>
+
+      <form onsubmit="handlePay(event)">
+        <div class="form-group">
+          <label for="card-number">Номер карты</label>
+          <input type="text" id="card-number" placeholder="0000 0000 0000 0000" maxlength="19" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="card-expiry">Срок действия</label>
+            <input type="text" id="card-expiry" placeholder="ММ/ГГ" maxlength="5" required>
+          </div>
+          <div class="form-group">
+            <label for="card-cvc">CVC / CVV</label>
+            <input type="password" id="card-cvc" placeholder="•••" maxlength="3" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="card-holder">Имя владельца</label>
+          <input type="text" id="card-holder" placeholder="IVAN IVANOV" required>
+        </div>
+
+        <label class="checkbox-group">
+          <input type="checkbox" checked>
+          <span>Сохранить карту для следующих покупок</span>
+        </label>
+
+        <button type="submit" class="btn-pay">Оплатить 4 900 ₽</button>
+        <div class="secure-note">🔒 Платеж защищен по стандарту PCI DSS</div>
+      </form>
+    </div>
+
+    <!-- Экран успешной оплаты -->
+    <div id="success-state" class="success-state">
+      <div class="success-icon">✓</div>
+      <h2 style="margin-bottom: 8px;">Оплата прошла успешно!</h2>
+      <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 24px;">Чек отправлен на вашу почту. Курс уже открыт в личном кабинете.</p>
+      <button class="btn-pay" onclick="resetForm()">Вернуться к форме</button>
+    </div>
+  </div>
+
+  <script>
+    const numInput = document.getElementById('card-number');
+    const expInput = document.getElementById('card-expiry');
+    const holdInput = document.getElementById('card-holder');
+
+    numInput.addEventListener('input', (e) => {
+      let val = e.target.value.replace(/\D/g, '').substring(0, 16);
+      let formatted = val.match(/.{1,4}/g)?.join(' ') || '';
+      e.target.value = formatted;
+      document.getElementById('display-number').textContent = formatted || '•••• •••• •••• ••••';
+    });
+
+    expInput.addEventListener('input', (e) => {
+      let val = e.target.value.replace(/\D/g, '').substring(0, 4);
+      if (val.length >= 3) val = val.slice(0, 2) + '/' + val.slice(2);
+      e.target.value = val;
+      document.getElementById('display-expiry').textContent = val || 'MM/YY';
+    });
+
+    holdInput.addEventListener('input', (e) => {
+      let val = e.target.value.toUpperCase();
+      e.target.value = val;
+      document.getElementById('display-holder').textContent = val || 'IVAN IVANOV';
+    });
+
+    function handlePay(e) {
+      e.preventDefault();
+      document.getElementById('payment-form').style.display = 'none';
+      document.getElementById('success-state').style.display = 'block';
+    }
+
+    function resetForm() {
+      document.getElementById('payment-form').style.display = 'block';
+      document.getElementById('success-state').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
