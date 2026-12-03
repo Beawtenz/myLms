@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg-sidebar: #f2f2f3;
-      --bg-canvas: #f8f9fa;
+      --bg-canvas: #f4f5f7;
       --bg-card: #ffffff;
       --accent-orange: #f26122;
       --text-main: #1a1a1a;
@@ -22,23 +22,45 @@
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     }
 
-    body {
+    html, body {
+      height: 100%;
+      width: 100%;
       background-color: var(--bg-canvas);
       color: var(--text-main);
-      display: flex;
-      min-height: 100vh;
     }
 
-    /* Левая боковая панель в стиле скриншота */
+    /* Рабочая область на весь экран: карточка строго по центру */
+    .main-area {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .preview-frame {
+      width: 480px;
+      height: 780px;
+      border: none;
+      background: transparent;
+    }
+
+    /* Панель настроек жёстко прижата к правому краю экрана */
     .sidebar {
-      width: 310px;
-      flex-shrink: 0;
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 300px;
+      height: 100vh;
       background-color: var(--bg-sidebar);
       padding: 24px 18px;
-      border-right: 1px solid #e5e7eb;
+      border-left: 1px solid #e5e7eb;
       display: flex;
       flex-direction: column;
       gap: 20px;
+      overflow-y: auto;
+      z-index: 100;
     }
 
     .section-group {
@@ -66,7 +88,7 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
 
-    /* Кастомная радиокнопка */
+    /* Радиокнопки */
     .radio-option {
       display: flex;
       align-items: center;
@@ -105,10 +127,8 @@
       transition: transform 0.15s ease;
     }
 
-    /* Активное состояние пункта */
     .radio-option.active {
       color: var(--text-main);
-      font-weight: 400;
     }
 
     .radio-option.active .radio-circle {
@@ -118,35 +138,16 @@
     .radio-option.active .radio-circle::after {
       transform: scale(1);
     }
-
-    /* Правая рабочая область с прототипом */
-    .main-area {
-      flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 32px 24px;
-      overflow-y: auto;
-    }
-
-    .preview-frame {
-      width: 100%;
-      max-width: 480px;
-      height: 780px;
-      border: none;
-      background: transparent;
-    }
-
-    /* Адаптация под узкие экраны */
-    @media (max-width: 768px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #e5e7eb; }
-    }
   </style>
 </head>
 <body>
 
-  <!-- Левая панель настроек -->
+  <!-- Форма оплаты строго по центру экрана -->
+  <main class="main-area">
+    <iframe id="payment-frame" class="preview-frame" src="index.html"></iframe>
+  </main>
+
+  <!-- Меню прижато к правому краю экрана -->
   <aside class="sidebar">
     <div class="section-group">
       <div class="section-title">Способ оплаты</div>
@@ -166,11 +167,6 @@
     </div>
   </aside>
 
-  <!-- Правая область с формой оплаты -->
-  <main class="main-area">
-    <iframe id="payment-frame" class="preview-frame" src="index.html"></iframe>
-  </main>
-
   <script>
     function selectMethod(pageUrl, selectedLabel) {
       document.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('active'));
@@ -181,4 +177,3 @@
 
 </body>
 </html>
-
